@@ -1,7 +1,7 @@
 // Keeps the app itself (not your songs) available offline.
 // Change the version number when you edit the app files so phones pick up the update.
-const CACHE = 'mymusic-v2';
-const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+const CACHE = 'keto-v4';
+const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './logo.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));

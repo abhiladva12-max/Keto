@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14121c">
-<title>My Music</title>
+<title>Keto</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -28,7 +28,8 @@ svg { width: 24px; height: 24px; fill: currentColor; display: block; }
 /* ---------- top bar ---------- */
 header { padding: calc(env(safe-area-inset-top) + 14px) 16px 8px; flex-shrink: 0; }
 .top { display: flex; align-items: center; gap: 10px; }
-.top h1 { font-size: 24px; margin: 0; flex: 1; letter-spacing: .3px; }
+.top h1 { margin: 0; flex: 1; display: flex; align-items: center; }
+#logo { height: 56px; width: auto; display: block; }
 .pill { display: flex; align-items: center; gap: 6px; background: linear-gradient(135deg, var(--accent), var(--accent2));
   color: #fff; font-weight: 600; font-size: 15px; padding: 10px 16px; border-radius: 999px; }
 .pill svg { width: 20px; height: 20px; }
@@ -36,7 +37,10 @@ header { padding: calc(env(safe-area-inset-top) + 14px) 16px 8px; flex-shrink: 0
 .infoRow { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 2px 10px; }
 .info { color: var(--muted); font-size: 13px; margin: 0; }
 .link { color: var(--accent); font-weight: 600; font-size: 14px; padding: 6px 4px; white-space: nowrap; }
-#search { width: 100%; background: var(--panel); border: 1px solid transparent; color: var(--text);
+.searchRow { display: flex; gap: 10px; align-items: center; }
+#mixBtn { padding: 12px 14px; white-space: nowrap; font-size: 14px; }
+#mixBtn svg { width: 20px; height: 20px; }
+#search { flex: 1; min-width: 0; background: var(--panel); border: 1px solid transparent; color: var(--text);
   font: inherit; font-size: 16px; padding: 12px 16px; border-radius: 12px; outline: none; }
 #search:focus { border-color: var(--accent2); }
 #search::placeholder { color: var(--muted); }
@@ -46,7 +50,10 @@ header { padding: calc(env(safe-area-inset-top) + 14px) 16px 8px; flex-shrink: 0
 .row { display: flex; align-items: center; gap: 12px; padding: 10px 8px; border-radius: 12px; }
 .row:active { background: var(--panel); }
 .row.cur { background: var(--panel); }
-.num { width: 28px; text-align: center; color: var(--muted); font-size: 14px; flex-shrink: 0; }
+.thumb { width: 48px; height: 48px; border-radius: 10px; flex-shrink: 0; position: relative; overflow: hidden;
+  background: linear-gradient(135deg, #3b3552, #2a2639); display: grid; place-items: center; color: var(--muted); }
+.thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.thumb > svg { width: 22px; height: 22px; opacity: .75; }
 .meta { flex: 1; min-width: 0; }
 .title { font-size: 16px; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }
 .sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
@@ -56,12 +63,13 @@ header { padding: calc(env(safe-area-inset-top) + 14px) 16px 8px; flex-shrink: 0
 .del svg { width: 20px; height: 20px; }
 
 /* little animated bars on the song that is playing */
-.bars { display: none; height: 16px; align-items: flex-end; justify-content: center; gap: 2px; }
+.bars { display: none; position: absolute; left: 50%; top: 50%; width: 18px; height: 16px; margin: -8px 0 0 -9px; z-index: 2;
+  align-items: flex-end; justify-content: center; gap: 2px; }
 .bars i { width: 3px; background: var(--accent); border-radius: 2px; height: 30%; animation: bounce 0.9s ease-in-out infinite; animation-play-state: paused; }
 .bars i:nth-child(2) { animation-delay: .25s; }
 .bars i:nth-child(3) { animation-delay: .5s; }
+.row.cur .thumb::after { content: ''; position: absolute; inset: 0; background: rgba(0,0,0,.5); z-index: 1; }
 .row.cur .bars { display: flex; }
-.row.cur .idx { display: none; }
 #list.playing .bars i { animation-play-state: running; }
 @keyframes bounce { 0%,100% { height: 25%; } 50% { height: 100%; } }
 
@@ -72,7 +80,10 @@ header { padding: calc(env(safe-area-inset-top) + 14px) 16px 8px; flex-shrink: 0
 /* ---------- player bar ---------- */
 #player { flex-shrink: 0; background: var(--panel); border-radius: 22px 22px 0 0; padding: 14px 18px calc(env(safe-area-inset-bottom) + 12px);
   box-shadow: 0 -8px 24px rgba(0,0,0,.35); }
-#npTitle { font-size: 16px; font-weight: 600; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 22px; }
+#np { display: flex; align-items: center; gap: 12px; }
+#np .thumb { width: 56px; height: 56px; border-radius: 12px; border: 0; padding: 0; }
+#npTitle { flex: 1; min-width: 0; font-size: 16px; font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }
 #seekRow { display: flex; align-items: center; gap: 10px; margin: 10px 0 6px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 #seekRow span { width: 38px; }
 #seekRow span:last-child { text-align: right; }
@@ -92,6 +103,13 @@ header { padding: calc(env(safe-area-inset-top) + 14px) 16px 8px; flex-shrink: 0
 #controls #play svg { width: 34px; height: 34px; }
 #controls #prev svg, #controls #next svg { width: 32px; height: 32px; }
 #one { position: absolute; font-size: 10px; font-weight: 700; top: 15px; left: 0; right: 0; text-align: center; pointer-events: none; }
+
+/* ---------- big picture view ---------- */
+#cover { position: fixed; inset: 0; z-index: 30; background: rgba(8,6,14,.95); display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 16px; padding: 24px; }
+#coverImg { width: min(86vw, 62vh); height: min(86vw, 62vh); object-fit: cover; border-radius: 18px; box-shadow: 0 16px 50px rgba(0,0,0,.6); }
+#coverTitle { font-size: 18px; font-weight: 600; text-align: center; max-width: 90%; word-break: break-word; }
+#coverHint { color: var(--muted); font-size: 13px; }
 
 #toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 190px); background: #000c; color: #fff;
   padding: 10px 18px; border-radius: 999px; font-size: 14px; max-width: 90%; text-align: center; opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 10; }
@@ -118,7 +136,7 @@ header { padding: calc(env(safe-area-inset-top) + 14px) 16px 8px; flex-shrink: 0
 
 <header>
   <div class="top">
-    <h1>My Music</h1>
+    <h1><img id="logo" src="logo.png" alt="Keto"></h1>
     <button id="install" hidden>Install</button>
     <button class="pill" id="addBtn"><svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>Add songs</button>
   </div>
@@ -126,7 +144,10 @@ header { padding: calc(env(safe-area-inset-top) + 14px) 16px 8px; flex-shrink: 0
     <div class="info" id="info">&nbsp;</div>
     <button class="link" id="findBtn">Find free songs</button>
   </div>
-  <input id="search" type="search" placeholder="Search your songs" autocomplete="off">
+  <div class="searchRow">
+    <input id="search" type="search" placeholder="Search your songs" autocomplete="off">
+    <button class="pill" id="mixBtn" hidden><svg viewBox="0 0 24 24"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>Shuffle all</button>
+  </div>
 </header>
 
 <div id="list"></div>
@@ -158,7 +179,10 @@ header { padding: calc(env(safe-area-inset-top) + 14px) 16px 8px; flex-shrink: 0
 </div>
 
 <div id="player">
-  <div id="npTitle">Nothing playing</div>
+  <div id="np">
+    <button class="thumb" id="npArt" aria-label="Show picture"></button>
+    <div id="npTitle">Nothing playing</div>
+  </div>
   <div id="seekRow">
     <span id="cur">0:00</span>
     <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Seek">
@@ -173,6 +197,12 @@ header { padding: calc(env(safe-area-inset-top) + 14px) 16px 8px; flex-shrink: 0
   </div>
 </div>
 
+<div id="cover" hidden>
+  <img id="coverImg" alt="">
+  <div id="coverTitle"></div>
+  <div id="coverHint">Tap anywhere to close</div>
+</div>
+
 <div id="toast"></div>
 <input id="picker" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.opus,.flac" multiple hidden>
 <audio id="audio" preload="auto"></audio>
@@ -184,6 +214,7 @@ const audio = $('audio');
 
 const ICON_PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
 const ICON_PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
+const NOTE_ICON = '<svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>';
 const ICON_DEL = '<svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>';
 
 /* ================= small helpers ================= */
@@ -210,6 +241,8 @@ function load(key) { try { return JSON.parse(localStorage.getItem(key)); } catch
 let db;
 function openDB() {
   return new Promise((res, rej) => {
+    // IMPORTANT: never change this name or the version number. Your songs are saved under it,
+    // so keeping it the same is what keeps your songs when the app is updated.
     const r = indexedDB.open('mymusic', 1);
     r.onupgradeneeded = () => {
       r.result.createObjectStore('meta', { keyPath: 'id', autoIncrement: true });
@@ -222,13 +255,32 @@ function openDB() {
 const req = (r) => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
 const dbAll = () => req(db.transaction('meta').objectStore('meta').getAll());
 const dbBlob = (id) => req(db.transaction('blobs').objectStore('blobs').get(id));
-function dbAdd(file, title, duration) {
+function dbAdd(file, title, duration, art) {
   return new Promise((res, rej) => {
     const t = db.transaction(['meta', 'blobs'], 'readwrite');
-    const r = t.objectStore('meta').add({ title, name: file.name, size: file.size, duration });
+    const rec = { title, name: file.name, size: file.size, duration, artDone: true };
+    if (art) rec.art = art;
+    const r = t.objectStore('meta').add(rec);
     r.onsuccess = () => t.objectStore('blobs').put(file, r.result);
     t.oncomplete = () => res(r.result);
     t.onerror = t.onabort = () => rej(t.error || new Error('Could not save'));
+  });
+}
+// saves (or clears) the picture of a song that is already in the app. No change to the database layout.
+function dbSetArt(id, art) {
+  return new Promise((res, rej) => {
+    const t = db.transaction('meta', 'readwrite');
+    const st = t.objectStore('meta');
+    const g = st.get(id);
+    g.onsuccess = () => {
+      const rec = g.result;
+      if (!rec) return;                         // song was removed meanwhile
+      if (art) rec.art = art; else delete rec.art;
+      rec.artDone = true;
+      st.put(rec);
+    };
+    t.oncomplete = () => res();
+    t.onerror = t.onabort = () => rej(t.error || new Error('Could not save picture'));
   });
 }
 function dbDelete(id) {
@@ -270,6 +322,7 @@ function render() {
   list.textContent = '';
   $('empty').hidden = songs.length > 0;
   list.hidden = songs.length === 0;
+  $('mixBtn').hidden = songs.length < 2;
   const total = songs.reduce((n, s) => n + s.size, 0);
   $('info').textContent = songs.length
     ? songs.length + (songs.length === 1 ? ' song' : ' songs') + ' · ' + fmtSize(total) + ' on this phone'
@@ -281,15 +334,7 @@ function render() {
     row.className = 'row' + (s.id === curId ? ' cur' : '');
     row.dataset.id = s.id;
 
-    const num = document.createElement('div');
-    num.className = 'num';
-    const idx = document.createElement('span');
-    idx.className = 'idx';
-    idx.textContent = i + 1;
-    const bars = document.createElement('span');
-    bars.className = 'bars';
-    bars.innerHTML = '<i></i><i></i><i></i>';
-    num.append(idx, bars);
+    const thumb = makeThumb(s);
 
     const meta = document.createElement('div');
     meta.className = 'meta';
@@ -306,7 +351,7 @@ function render() {
     del.setAttribute('aria-label', 'Remove song');
     del.innerHTML = ICON_DEL;
 
-    row.append(num, meta, del);
+    row.append(thumb, meta, del);
     frag.appendChild(row);
   });
   list.appendChild(frag);
@@ -335,7 +380,7 @@ $('search').addEventListener('input', render);
 async function removeSong(id) {
   const s = songs.find((x) => x.id === id);
   if (!s) return;
-  if (!confirm('Remove "' + s.title + '" from My Music?\n\n(The original file on your phone is not touched.)')) return;
+  if (!confirm('Remove "' + s.title + '" from Keto?\n\n(The original file on your phone is not touched.)')) return;
   if (id === curId) {
     audio.pause();
     audio.removeAttribute('src');
@@ -343,16 +388,240 @@ async function removeSong(id) {
     if (curUrl) { URL.revokeObjectURL(curUrl); curUrl = null; }
     curId = null;
     $('npTitle').textContent = 'Nothing playing';
+    fillThumb($('npArt'), null);
     $('cur').textContent = $('dur').textContent = '0:00';
     setSeek(0);
   }
   await dbDelete(id);
+  dropArtUrl(id);
   queue = queue.filter((x) => x !== id);
   order = order.filter((x) => x !== id);
   pos = order.indexOf(curId);
   if (prefetch && prefetch.id === id) prefetch = null;
   await refresh();
 }
+
+/* ================= song pictures (the photo saved inside MP3 / M4A files) ================= */
+const artUrls = new Map();
+function artUrl(s) {
+  if (!artUrls.has(s.id)) artUrls.set(s.id, URL.createObjectURL(s.art));
+  return artUrls.get(s.id);
+}
+function dropArtUrl(id) {
+  if (artUrls.has(id)) { URL.revokeObjectURL(artUrls.get(id)); artUrls.delete(id); }
+}
+// puts the picture (or a music note) into a square; keeps the little "playing" bars if the square has them
+function fillThumb(el, s) {
+  el.querySelectorAll('img, svg').forEach((n) => n.remove());
+  if (s && s.art) {
+    const img = new Image();
+    img.alt = '';
+    img.decoding = 'async';
+    img.src = artUrl(s);
+    el.prepend(img);
+  } else {
+    el.insertAdjacentHTML('afterbegin', NOTE_ICON);
+  }
+}
+function makeThumb(s) {
+  const el = document.createElement('div');
+  el.className = 'thumb';
+  fillThumb(el, s);
+  const bars = document.createElement('span');
+  bars.className = 'bars';
+  bars.innerHTML = '<i></i><i></i><i></i>';
+  el.appendChild(bars);
+  return el;
+}
+function refreshArtFor(s) {
+  const t = document.querySelector('#list .row[data-id="' + s.id + '"] .thumb');
+  if (t) fillThumb(t, s);
+  if (s.id === curId) { fillThumb($('npArt'), s); setMediaInfo(s); }
+}
+
+const u32 = (b, o) => ((b[o] << 24) | (b[o + 1] << 16) | (b[o + 2] << 8) | b[o + 3]) >>> 0;
+const synchsafe = (b, o) => ((b[o] & 0x7f) << 21) | ((b[o + 1] & 0x7f) << 14) | ((b[o + 2] & 0x7f) << 7) | (b[o + 3] & 0x7f);
+const fourcc = (b, o) => String.fromCharCode(b[o], b[o + 1], b[o + 2], b[o + 3]);
+
+function undoUnsync(b) {                       // turns FF 00 back into FF
+  const out = new Uint8Array(b.length);
+  let j = 0;
+  for (let i = 0; i < b.length; i++) {
+    out[j++] = b[i];
+    if (b[i] === 0xFF && i + 1 < b.length && b[i + 1] === 0x00) i++;
+  }
+  return out.subarray(0, j);
+}
+const isImageAt = (d, p) =>
+  (d[p] === 0xFF && d[p + 1] === 0xD8 && d[p + 2] === 0xFF) ||
+  (d[p] === 0x89 && d[p + 1] === 0x50 && d[p + 2] === 0x4E && d[p + 3] === 0x47);
+function findImage(d, from) {
+  const lim = Math.min(d.length - 4, from + 4096);
+  for (let i = from; i < lim; i++) if (isImageAt(d, i)) return i;
+  return -1;
+}
+
+// one picture frame: APIC (ID3 v2.3 / v2.4) or PIC (ID3 v2.2)
+function parsePic(d, v22) {
+  if (d.length < 16) return null;
+  const enc = d[0];
+  let p = 1;
+  if (v22) p += 3;                                         // 3-letter format like "JPG"
+  else { while (p < d.length && d[p] !== 0) p++; p++; }    // mime text like "image/jpeg", ends with 0
+  if (p >= d.length) return null;
+  const type = d[p]; p++;                                  // 3 = front cover
+  if (enc === 1 || enc === 2) { while (p + 1 < d.length && !(d[p] === 0 && d[p + 1] === 0)) p += 2; p += 2; }
+  else { while (p < d.length && d[p] !== 0) p++; p++; }    // description text
+  let st = (p < d.length && isImageAt(d, p)) ? p : findImage(d, 1);
+  if (st < 0) return null;
+  return { type, bytes: d.subarray(st) };
+}
+
+async function id3Art(file) {
+  const head = new Uint8Array(await file.slice(0, 10).arrayBuffer());
+  const major = head[3], flags = head[5];
+  const size = synchsafe(head, 6);
+  if (major < 2 || major > 4 || size <= 0 || size > 32 * 1024 * 1024) return null;
+  let buf = new Uint8Array(await file.slice(10, 10 + size).arrayBuffer());
+  if ((flags & 0x80) && major < 4) buf = undoUnsync(buf);            // whole tag was "unsynchronised"
+  let p = 0;
+  if ((flags & 0x40) && major >= 3 && buf.length > 6) p = major === 4 ? synchsafe(buf, 0) : u32(buf, 0) + 4;   // skip extended header
+  const hdr = major === 2 ? 6 : 10;
+  const found = [];
+  while (p + hdr <= buf.length) {
+    if (buf[p] === 0) break;                                         // padding, no more frames
+    const id = major === 2 ? String.fromCharCode(buf[p], buf[p + 1], buf[p + 2]) : fourcc(buf, p);
+    let fsize, fflags = 0;
+    if (major === 2) fsize = (buf[p + 3] << 16) | (buf[p + 4] << 8) | buf[p + 5];
+    else { fsize = major === 4 ? synchsafe(buf, p + 4) : u32(buf, p + 4); fflags = (buf[p + 8] << 8) | buf[p + 9]; }
+    const start = p + hdr, end = start + fsize;
+    if (fsize <= 0 || end > buf.length) break;
+    if (id === 'APIC' || id === 'PIC') {
+      let data = buf.subarray(start, end);
+      let ok = true;
+      if (major === 3) {
+        if (fflags & 0x00C0) ok = false;                             // compressed or encrypted: skip
+        else if (fflags & 0x0020) data = data.subarray(1);           // group byte
+      } else if (major === 4) {
+        if (fflags & 0x000C) ok = false;
+        else {
+          if (fflags & 0x0040) data = data.subarray(1);
+          if (fflags & 0x0001) data = data.subarray(4);              // data length indicator
+          if (fflags & 0x0002) data = undoUnsync(data);
+        }
+      }
+      const pic = ok ? parsePic(data, major === 2) : null;
+      if (pic) found.push(pic);
+    }
+    p = end;
+  }
+  const best = found.find((f) => f.type === 3) || found.find((f) => f.type === 0) || found[0];
+  return best ? best.bytes : null;
+}
+
+// M4A / MP4: the picture lives in moov > udta > meta > ilst > covr > data
+function mp4Atoms(b, start, end) {
+  const out = [];
+  let p = start;
+  while (p + 8 <= end) {
+    let size = u32(b, p), hl = 8;
+    const type = fourcc(b, p + 4);
+    if (size === 1) { size = u32(b, p + 8) * 4294967296 + u32(b, p + 12); hl = 16; }
+    else if (size === 0) size = end - p;
+    if (size < hl || p + size > end) break;
+    out.push({ type, start: p + hl, end: p + size });
+    p += size;
+  }
+  return out;
+}
+const mp4Child = (b, parent, type) => mp4Atoms(b, parent.start, parent.end).find((a) => a.type === type);
+async function mp4Art(file) {
+  let off = 0;
+  while (off + 8 <= file.size) {
+    const h = new Uint8Array(await file.slice(off, off + 16).arrayBuffer());
+    let size = u32(h, 0), hl = 8;
+    const type = fourcc(h, 4);
+    if (size === 1) { size = u32(h, 8) * 4294967296 + u32(h, 12); hl = 16; }
+    else if (size === 0) size = file.size - off;
+    if (size < hl) return null;
+    if (type === 'moov') {
+      if (size > 64 * 1024 * 1024) return null;
+      const m = new Uint8Array(await file.slice(off + hl, off + size).arrayBuffer());
+      const udta = mp4Child(m, { start: 0, end: m.length }, 'udta');
+      const meta = udta && mp4Child(m, udta, 'meta');
+      const ilst = meta && mp4Child(m, { start: meta.start + 4, end: meta.end }, 'ilst');   // meta starts with 4 bytes of version/flags
+      const covr = ilst && mp4Child(m, ilst, 'covr');
+      const data = covr && mp4Child(m, covr, 'data');
+      return data ? m.subarray(data.start + 8, data.end) : null;                              // skip 8 bytes (type + locale)
+    }
+    off += size;
+  }
+  return null;
+}
+
+// makes a neat square 512px picture so it is small to store and quick to show
+async function toThumb(bytes) {
+  let bmp;
+  try { bmp = await createImageBitmap(new Blob([bytes])); } catch (e) { return null; }
+  const side = Math.min(bmp.width, bmp.height);
+  if (side < 16) { if (bmp.close) bmp.close(); return null; }
+  const out = Math.min(512, side);
+  const c = document.createElement('canvas');
+  c.width = c.height = out;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#2a2639';
+  ctx.fillRect(0, 0, out, out);
+  ctx.drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, out, out);
+  if (bmp.close) bmp.close();
+  return await new Promise((res) => c.toBlob(res, 'image/jpeg', 0.85));
+}
+
+async function extractArt(file) {
+  try {
+    const h = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+    let bytes = null;
+    if (h[0] === 0x49 && h[1] === 0x44 && h[2] === 0x33) bytes = await id3Art(file);            // "ID3": MP3
+    else if (h.length >= 8 && fourcc(h, 4) === 'ftyp') bytes = await mp4Art(file);              // M4A / MP4
+    if (!bytes || bytes.length < 100) return null;
+    return await toThumb(bytes);
+  } catch (e) {
+    return null;                                  // a broken tag must never stop a song from being added
+  }
+}
+
+// songs added before pictures existed: look inside them once, quietly, one by one
+let backfilling = false;
+async function backfillArt() {
+  if (backfilling) return;
+  backfilling = true;
+  const todo = songs.filter((s) => !s.artDone);
+  let found = 0;
+  for (const s of todo) {
+    try {
+      const blob = await dbBlob(s.id);
+      if (!blob) continue;
+      const art = await extractArt(blob);
+      await dbSetArt(s.id, art);
+      const live = songs.find((x) => x.id === s.id) || s;
+      live.artDone = true;
+      if (art) { live.art = art; found++; refreshArtFor(live); }
+    } catch (e) { console.error(e); }
+    await new Promise((r) => setTimeout(r, 20));    // keeps the screen smooth
+  }
+  if (found) toast('Found pictures for ' + found + (found === 1 ? ' song' : ' songs'), 2500);
+  backfilling = false;
+}
+
+// tap the small picture in the player to see it big
+$('npArt').onclick = () => {
+  const s = songs.find((x) => x.id === curId);
+  if (!s || !s.art) return;
+  $('coverImg').src = artUrl(s);
+  $('coverTitle').textContent = s.title;
+  $('cover').hidden = false;
+};
+$('cover').onclick = () => { $('cover').hidden = true; };
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('cover').hidden = true; });
 
 /* ================= adding songs ================= */
 function readDuration(file) {
@@ -385,15 +654,17 @@ $('picker').addEventListener('change', async (e) => {
   e.target.value = '';
   if (!files.length) return;
   const have = new Set(songs.map((s) => s.name + '|' + s.size));
-  let added = 0, skipped = 0, failed = 0;
+  let added = 0, skipped = 0, failed = 0, pics = 0;
   for (let i = 0; i < files.length; i++) {
     const f = files[i];
     toast('Adding ' + (i + 1) + ' of ' + files.length + '…', 0);
     if (have.has(f.name + '|' + f.size)) { skipped++; continue; }
     try {
       const dur = await readDuration(f);
+      const art = await extractArt(f);
+      if (art) pics++;
       const title = f.name.replace(/\.[^.]+$/, '').replace(/_/g, ' ').trim() || f.name;
-      await dbAdd(f, title, dur);
+      await dbAdd(f, title, dur, art);
       have.add(f.name + '|' + f.size);
       added++;
     } catch (err) {
@@ -405,6 +676,7 @@ $('picker').addEventListener('change', async (e) => {
   await refresh();
   if (!order.length) { queue = songs.map((s) => s.id); buildOrder(curId); }
   let msg = added + (added === 1 ? ' song added' : ' songs added');
+  if (pics) msg += ' · ' + pics + (pics === 1 ? ' picture found' : ' pictures found');
   if (skipped) msg += ' · ' + skipped + ' already there';
   if (failed) msg += ' · ' + failed + ' failed (phone storage full?)';
   toast(msg, 3500);
@@ -467,6 +739,7 @@ async function playId(id, opts = {}) {
     audio.addEventListener('loadedmetadata', () => { audio.currentTime = opts.startAt; }, { once: true });
   }
   $('npTitle').textContent = s.title;
+  fillThumb($('npArt'), s);
   $('cur').textContent = '0:00';
   $('dur').textContent = s.duration ? fmt(s.duration) : '0:00';
   setSeek(0);
@@ -492,20 +765,42 @@ function next(auto) {
   let p = pos + 1;
   if (p >= order.length) {
     if (repeat === 'all' || !auto) {
-      if (shuffle) { buildOrder(null); }
+      if (shuffle) {
+        buildOrder(null);               // mix everything again
+        // do not start the new round with the song that just played
+        if (order.length > 1 && order[0] === curId) [order[0], order[1]] = [order[1], order[0]];
+      }
       p = 0;
     } else {
       return;                           // reached the end, stop
     }
   }
+  pos = p;
   playId(order[p]);
 }
+
+// "Shuffle all": turns shuffle on and starts from a random song
+function mixAll() {
+  if (!view.length) return;
+  userStarted = true;
+  errCount = 0;
+  shuffle = true;
+  store('prefs', { shuffle, repeat });
+  paintToggles();
+  queue = view.map((s) => s.id);
+  const startId = queue[Math.floor(Math.random() * queue.length)];
+  buildOrder(startId);
+  playId(startId);
+  toast('Shuffling ' + queue.length + (queue.length === 1 ? ' song' : ' songs'), 1800);
+}
+$('mixBtn').onclick = mixAll;
 
 function prev() {
   if (!order.length) return;
   if (audio.currentTime > 3) { audio.currentTime = 0; return; }
   let p = pos - 1;
   if (p < 0) p = order.length - 1;
+  pos = p;
   playId(order[p]);
 }
 
@@ -513,8 +808,13 @@ $('play').onclick = () => {
   userStarted = true;
   errCount = 0;
   if (curId == null || !audio.getAttribute('src')) {
-    if (view.length) { queue = view.map((s) => s.id); buildOrder(view[0].id); playId(view[0].id); }
-    else $('picker').click();
+    if (view.length) {
+      queue = view.map((s) => s.id);
+      // with shuffle on, start from a random song instead of always the first one
+      const startId = shuffle ? queue[Math.floor(Math.random() * queue.length)] : queue[0];
+      buildOrder(startId);
+      playId(startId);
+    } else $('picker').click();
     return;
   }
   audio.paused ? audio.play().catch(() => {}) : audio.pause();
@@ -599,8 +899,9 @@ function setMediaInfo(s) {
   if (!('mediaSession' in navigator) || typeof MediaMetadata === 'undefined') return;
   navigator.mediaSession.metadata = new MediaMetadata({
     title: s.title,
-    artist: 'My Music',
-    artwork: [{ src: 'icon-512.png', sizes: '512x512', type: 'image/png' }]
+    artist: 'Keto',
+    artwork: s.art ? [{ src: artUrl(s), sizes: '512x512', type: 'image/jpeg' }]
+                   : [{ src: 'icon-512.png', sizes: '512x512', type: 'image/png' }]
   });
 }
 function updatePosition() {
@@ -647,6 +948,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   const prefs = load('prefs');
   if (prefs) { shuffle = !!prefs.shuffle; repeat = ['off', 'all', 'one'].includes(prefs.repeat) ? prefs.repeat : 'off'; }
   paintToggles();
+  fillThumb($('npArt'), null);
   try {
     db = await openDB();
   } catch (e) {
@@ -663,6 +965,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   } else {
     buildOrder(null);
   }
+  backfillArt();      // adds pictures to songs that were saved before this feature existed
 })();
 </script>
 </body>

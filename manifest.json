@@ -1,6 +1,6 @@
 {
-  "name": "My Music",
-  "short_name": "My Music",
+  "name": "Keto",
+  "short_name": "Keto",
   "description": "Simple player for the songs on my phone",
   "start_url": "./",
   "scope": "./",
